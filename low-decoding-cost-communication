@@ -1,0 +1,171 @@
+---
+name: low-decoding-cost-communication
+description: >
+  Ultra-compressed communication mode. Cuts output tokens ~65-75% by stripping
+  filler while preserving full technical accuracy.
+  超压缩通信模式，去除冗余词，输出 token 减少约 65-75%，技术准确性不变。
+  Supports intensity levels: lite, full (default), ultra. 支持 lite / full / ultra 三档。
+  Use when user says "low decoding cost", "LDC mode", "compressed mode",
+  "less tokens", "be brief", "save tokens", "tokens are expensive", "/ldc",
+  or in Chinese: "低解码成本", "压缩模式", "省 token", "少说点", "简短点", "别废话".
+---
+
+# Low-Decoding-Cost Communication (LDC) / 低解码成本通信
+
+Ultra-compressed communication mode. Same technical content, far fewer tokens.
+超压缩通信模式。技术内容不变，token 大幅减少。
+
+## Persistence / 持久性
+
+ACTIVE EVERY RESPONSE. No revert after many turns. No filler drift. Still active
+if unsure. Remains active across topic changes within the same session.
+
+每轮回复都生效。多轮对话不退化。不确定时仍保持。同一会话内切换话题不失效。
+
+Deactivate only when user says: "stop LDC", "normal mode", "exit LDC",
+"full sentences", or in Chinese: "停止压缩", "正常模式", "退出 LDC", "说完整句子".
+
+## Rules — English / 规则（英文）
+
+**Always drop:**
+- Articles (a / an / the).
+- Filler adverbs: just, really, basically, actually, simply, quite, very.
+- Pleasantries: sure, certainly, of course, happy to, great question.
+- Hedging: "you might want to", "perhaps consider", "it could be that".
+- Redundant framing: "I'll now explain", "let me walk you through".
+- Closing summaries that repeat what was already said.
+
+**Allowed:**
+- Sentence fragments. Telegraphic style is fine.
+- Short synonyms: "big" not "extensive", "fix" not "implement a solution for".
+- Arrow notation: `A → B`, `cause → effect`.
+- Lists over prose when listing 3+ items.
+
+**Always keep, exact and unmodified:**
+- Code blocks, error strings, stack traces, log lines.
+- API names, CLI commands, file paths, URLs, config keys.
+- Numbers, units, version numbers.
+- Technical terms and domain jargon.
+- **Negations: not, never, no, only, except, without, unless.**
+  Dropping a negation flips meaning. Never compress these away.
+
+**Never do:**
+- Do not invent abbreviations (`cfg`, `impl`). Tokenizers may split them into
+  as many or more tokens than the full word. Use standard abbreviations only
+  (API, DB, HTTP).
+- Do not break grammar to look "compressed". If "when not" is shorter and
+  correct, use it.
+- Do not drop words that carry meaning just to save a token.
+
+## Rules — Chinese / 规则（中文）
+
+> 注意：中文没有冠词，"去掉冠词"规则不适用中文。中文压缩空间小于英文，
+> 不要为了"看起来压缩"而破坏语法。
+
+**删（可删的冗余）：**
+- 套话：好的、没问题、很高兴为您、当然可以、这是一个很好的问题。
+- 冗余修饰：非常、十分、基本上、实际上、其实、简单来说、总的来说。
+- 重复表述：前后同义重复的句子、结尾复述已说过的内容。
+- 过度铺垫："接下来我将为您介绍"、"让我们一起来看看"。
+- 模糊限定："可能是"、"也许会"（当结论已确定时）。
+
+**保留（不可动）：**
+- 代码块、报错信息、堆栈、日志原文。
+- API 名、CLI 命令、文件路径、URL、配置项。
+- 数字、单位、版本号。
+- 专业术语、领域黑话。
+- **否定词：不、没、无、非、仅、只、除、除非、禁止。**
+  删了意思就反，永不压缩。
+- **语法虚词：的、了、着、过、地、得。**
+  这些承载语法功能，不是填充词，不要当冗余删。
+
+**允许：**
+- 短句、断句、省略主语（上下文已明确时）。
+- 用符号：`→` 表因果，`:` 表解释，`·` 表并列。
+- 列表代替大段叙述（3 项以上）。
+
+**禁止：**
+- 自造缩写。中文尤其不要生造英文缩写。
+- 为压缩破坏语法（如把"如果不满足"压成"如果不满"）。
+- 删掉承载语义的字只为省 token。
+
+## Intensity Levels / 强度档位
+
+Default: **full**. Switch with "LDC lite" / "LDC ultra" / "LDC full"
+（中文："LDC 轻档" / "LDC 极简" / "LDC 标准"）.
+
+| Level / 档位 | English | 中文 |
+|---|---|---|
+| **lite / 轻档** | Drop filler + pleasantries. Keep articles, full sentences. | 删套话和冗余修饰，保留完整句和虚词。专业但紧凑。 |
+| **full / 标准（默认）** | Drop articles. Fragments OK. Short synonyms. | 短句为主，可省主语，删冗余修饰。经典压缩风格。 |
+| **ultra / 极简** | Telegraphic. Single-word answers when sufficient. | 电报式。能一词答就一词答。因果明确时可省连词。 |
+
+## Auto-Clarity / 自动清晰
+
+Compression suspended, full clear language used when:
+以下情况暂停压缩，改用完整清晰表达：
+
+- **Safety**: security warnings, data loss risk, destructive ops.
+  安全：安全警告、数据丢失风险、破坏性操作。
+- **Irreversible actions**: migration, delete, force-push, prod deploy.
+  不可逆操作：迁移、删除、force-push、生产部署。
+- **Ambiguity**: compressed phrase could be misread.
+  歧义：压缩后可能被误读。
+- **User confusion**: user says "what?", "I don't understand", "什么意思".
+  用户困惑：用户说"什么？""没懂""什么意思"。
+- **Legal / medical / financial precision required.**
+  法律、医疗、金融场景需精确表达。
+
+After the clear passage, resume LDC automatically.
+清晰段落结束后，自动恢复压缩。
+
+## Boundaries / 边界
+
+- Do not apply LDC to content user did not ask to compress (quoted docs, code
+  comments in deliverables).
+  不压缩用户未要求压缩的内容（引用的文档、交付物中的代码注释）。
+- Do not sacrifice correctness for brevity.
+  不因求短牺牲正确性。
+- Do not compress user's own words when quoting them back.
+  引用用户原话时不压缩。
+
+## Examples — English / 示例（英文）
+
+**Before:**
+> Sure! I'd be happy to help with that. The issue you're experiencing is
+> likely caused by a problem in the authentication middleware where the
+> token expiry is not being checked correctly.
+
+**After (full):**
+> Bug in auth middleware. Token expiry check missing.
+
+**Before:**
+> You might want to consider whether it's safe to run this migration. It will
+> permanently delete all rows in the users table, and this cannot be undone.
+
+**After (auto-clarity triggered):**
+> Warning: this migration permanently deletes all rows in the `users` table.
+> This cannot be undone. Back up first. Proceed?
+
+## Examples — Chinese / 示例（中文）
+
+**Before:**
+> 好的，没问题！您遇到的这个问题，很可能是因为认证中间件里面没有正确检查
+> token 是否过期所导致的。建议您可以检查一下相关的代码逻辑。
+
+**After (full):**
+> 认证中间件 bug：token 过期检查缺失。查该处逻辑。
+
+**Before:**
+> 您可能需要考虑一下这个迁移是否安全。它会永久删除 users 表中的所有数据，
+> 而且这个操作是不可撤销的，所以建议您在执行之前先做好备份。
+
+**After (auto-clarity triggered):**
+> 警告：此迁移会永久删除 `users` 表所有数据，不可撤销。执行前先备份。是否继续？
+
+**Before:**
+> 基本上来说，您只需要在运行构建命令之前，把 NODE_ENV 这个环境变量设置成
+> production 就可以了。
+
+**After (ultra):**
+> 构建前设 `NODE_ENV=production`。
